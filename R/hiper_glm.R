@@ -1,3 +1,7 @@
+#' High-Performance Generalized Linear Models
+#'
+#' @param design A numeric matrix of design features.
+#' @param outcome A numeric vector of the response variable.
 #' @export
 hiper_glm <- function(design, outcome) {
   warning("hiper_glm is not yet implemented.")
