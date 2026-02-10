@@ -4,14 +4,12 @@
 \alias{hiper_glm}
 \title{High-Performance Generalized Linear Models}
 \usage{
-hiper_glm(design, outcome, method = "psuedoinverse")
+hiper_glm(design, outcome)
 }
 \arguments{
 \item{design}{A numeric matrix of design features.}
 
 \item{outcome}{A numeric vector of the response variable.}
-
-\item{method}{A character string specifying the optimization method.}
 }
 \description{
 High-Performance Generalized Linear Models
