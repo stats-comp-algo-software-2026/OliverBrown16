@@ -2,6 +2,7 @@
 #'
 #' @param design A numeric matrix of design features.
 #' @param outcome A numeric vector of the response variable.
+#' @param method A character string specifying the optimization method.
 #' @export
 hiper_glm <- function(design, outcome, method = "psuedoinverse") {
 
