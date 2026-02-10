@@ -1,56 +1,42 @@
-#' High-Performance Generalized Linear Models
+#' Fit a high-performance generalized linear model
+#'
+#' @description A generic function to fit various types of GLMs using different
+#' optimization methods.
 #'
 #' @param design A numeric matrix of design features.
 #' @param outcome A numeric vector of the response variable.
-#' @param method A character string specifying the optimization method.
+#' @param model A character string specifying the model type (e.g., "linear").
+#' @param method A character string specifying the optimization method
+#' ("pseudoinverse" or "BFGS").
+#'
+#' @return An object of class \code{hiper_glm} containing:
+#' \item{coefficients}{A named vector of fitted coefficients.}
+#' \item{call}{The matched call.}
+#' \item{method}{The method used for fitting.}
+#' \item{model}{The type of model fitted.}
+#'
 #' @export
-hiper_glm <- function(design, outcome, method = "psuedoinverse") {
+hiper_glm <- function(design, outcome, model = "linear", method = "pseudoinverse") {
+
+  if (model != "linear") {
+    stop("Only model = 'linear' is currently supported.")
+  }
 
   if (method == "pseudoinverse") {
-
-    xtx <- t(design) %*% design
-    xty <- t(design) %*% outcome
-    coef_estimates <- as.vector(solve(xtx, xty))
-
+    coef_estimates <- fit_pseudoinverse(design, outcome)
   } else if (method == "BFGS") {
-
-    opt <- stats::optim(
-      par = rep(0, ncol(design)),
-      fn = loglik_linear,
-      gr = grad_linear,
-      design = design,
-      outcome = outcome,
-      method = "BFGS",
-      control = list(fnscale = -1)
-    )
-    coef_estimates <- opt$par
-
+    coef_estimates <- fit_bfgs(design, outcome)
   } else {
-    stop("Method not supported")
+    stop("Method '", method, "' is not supported. Did you mean 'pseudoinverse'?")
   }
 
   model_fit <- list(
     coefficients = coef_estimates,
-    design = design,
-    outcome = outcome
-    )
+    call = match.call(),
+    method = method,
+    model = model
+  )
 
   class(model_fit) <- "hiper_glm"
   return(model_fit)
-}
-
-#' @export
-coef.hiper_glm <- function(object, ...) {
-  return(object$coefficients)
-}
-
-#' @export
-vcov.hiper_glm <- function(object, ...) {
-  warning("vcov method for hiper_glm is not yet implemented.")
-  return(NULL)
-}
-
-#' @export
-print.hiper_glm <- function(x, ...) {
-  cat("hiper_glm skeleton object (placeholder)\n")
 }

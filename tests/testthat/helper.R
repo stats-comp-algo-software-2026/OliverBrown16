@@ -6,7 +6,7 @@ are_all_close <- function(v, w, abs_tol = 1e-6, rel_tol = 1e-6) {
 }
 
 simulate_data <- function(
-    n_obs, n_pred, model = "linear", intercept = NULL, 
+    n_obs, n_pred, model = "linear", intercept = NULL,
     coef_true = NULL, design = NULL, seed = NULL, signal_to_noise = 0.1
 ) {
   if (!is.null(seed)) {
@@ -30,4 +30,15 @@ simulate_data <- function(
   noise <- noise_magnitude * rnorm(n_obs)
   outcome <- expected_mean + noise
   return(list(design = design, outcome = outcome, coef_true = coef_true))
+}
+
+calc_grad_num <- function(beta, design, outcome, loglik_fn, eps = 1e-6) {
+  grad_num <- numeric(length(beta))
+  for (i in seq_along(beta)) {
+    beta_plus <- beta
+    beta_plus[i] <- beta_plus[i] + eps
+    grad_num[i] <- (loglik_fn(beta_plus, design, outcome) -
+                      loglik_fn(beta, design, outcome)) / eps
+  }
+  return(grad_num)
 }
