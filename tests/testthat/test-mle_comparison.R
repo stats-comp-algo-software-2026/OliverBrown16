@@ -1,12 +1,12 @@
 test_that("MLE via pseudoinverse and BFGS are consistent", {
   # Simulate data using helper.
   sim_data <- simulate_data(n_obs = 100, n_pred = 5, model = "linear", seed = 111)
-  X <- sim_data$design
-  y <- sim_data$outcome
+  design <- sim_data$design
+  outcome <- sim_data$outcome
 
   # Find MLE with both methods.
-  fit_pseudo <- hiper_glm(X, y, method = "pseudoinverse")
-  fit_bfgs   <- hiper_glm(X, y, method = "BFGS")
+  fit_pseudo <- hiper_glm(design, outcome, model = "linear", option = list(mle_solver = "pseudoinverse"))
+  fit_bfgs   <- hiper_glm(design, outcome, model = "linear", option = list(mle_solver = "BFGS"))
 
   # Compare using coef() generic and are_all_close helper.
   expect_true(

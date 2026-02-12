@@ -31,16 +31,42 @@ fit_bfgs <- function(design, outcome) {
 
 #' Internal function to fit logistic model via Newton's method
 #' @noRd
-fit_newton_logit <- function(design, outcome, beta_start, option) {
-  beta <- beta_start
-  max_iter <- option$max_iter %||% 100 # Set a default
-  
+fit_newton_logit <- function(design, outcome, option) {
+  max_iter <- option$max_iter %||% 100
+  abs_tol <- option$abs_tol %||% 1e-8
+  rel_tol <- option$rel_tol %||% 1e-8
+
+  beta <- rep(0, ncol(design))
+  converged <- FALSE # Track success
+
   for (i in 1:max_iter) {
     grad <- grad_logit(beta, design, outcome)
     hess <- calc_hess_logit(beta, design)
-    
-    step <- solve(hess, -grad)
-    beta <- beta + step
+
+    beta_new <- beta - solve(hess, grad)
+
+    ll_old <- loglik_logit(beta, design, outcome)
+    ll_new <- loglik_logit(beta_new, design, outcome)
+
+    abs_change <- abs(ll_new - ll_old)
+    rel_change <- abs_change / (abs(ll_old) + 1e-10)
+
+    beta <- beta_new
+
+    if (abs_change < abs_tol && rel_change < rel_tol) {
+      converged <- TRUE
+      break
+    }
   }
+
+  if (!converged) {
+    warning("Newton's method reached max iterations without converging.")
+  }
+
+  final_grad <- grad_logit(beta, design, outcome)
+  if (any(abs(final_grad) > 1e-3)) {
+    warning("Gradient is still relatively large (max abs grad: ", max(abs(final_grad)), ").")
+  }
+
   return(beta)
 }

@@ -14,9 +14,7 @@ grad_linear <- function(beta, design, outcome, noise_var = 1) {
 #' @title Log-likelihood for Logistic Model
 loglik_logit <- function(beta, design, outcome) {
   eta <- as.vector(design %*% beta)
-  # log(1 + exp(eta)) is approx eta for large eta
-  log_1_plus_exp <- pmax(eta, 0) + log(1 + exp(-abs(eta)))
-  return(sum(outcome * eta - log_1_plus_exp))
+  return(sum(outcome * eta - (pmax(eta, 0) + log(1 + exp(-abs(eta))))))
 }
 
 #' @title Gradient for Logistic Model
@@ -27,9 +25,14 @@ grad_logit <- function(beta, design, outcome) {
 }
 
 #' @title Hessian for Logistic Model
+#' @noRd
 calc_hess_logit <- function(beta, design) {
+  design <- as.matrix(design)
   eta <- as.vector(design %*% beta)
+
   prob <- 1 / (1 + exp(-eta))
-  weights <- prob * (1 - prob)
-  return(-t(design) %*% (weights * design))
+
+  w <- prob * (1 - prob) + 1e-10
+
+  return(-t(design) %*% (as.vector(w) * design))
 }
