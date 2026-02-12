@@ -32,8 +32,6 @@ print.hiper_glm <- function(x, ...) {
   cat("Call:\n")
   print(x$call)
   cat("\nCoefficients:\n")
-  # Use the generic coef() to follow S3 best practices
-  print(coef(x), ...)
-
+  print(stats::coef(x), ...)
   invisible(x)
 }

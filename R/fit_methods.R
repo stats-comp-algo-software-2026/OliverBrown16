@@ -9,11 +9,10 @@ fit_pseudoinverse <- function(design, outcome) {
 
 #' Internal function to fit linear model via BFGS
 #' @noRd
-fit_bfgs <- function(design, outcome) {
-  init_beta <- rep(0, ncol(design))
-
+#' @noRd
+fit_bfgs_linear <- function(design, outcome) {
   opt <- stats::optim(
-    par = init_beta,
+    par = rep(0, ncol(design)),
     fn = loglik_linear,
     gr = grad_linear,
     design = design,
@@ -21,12 +20,21 @@ fit_bfgs <- function(design, outcome) {
     method = "BFGS",
     control = list(fnscale = -1)
   )
+  return(opt$par)
+}
 
-  if (opt$convergence != 0) {
-    warning("BFGS algorithm failed to converge (code: ", opt$convergence, ").")
-  }
-
-  return(as.vector(opt$par))
+#' @noRd
+fit_bfgs_logit <- function(design, outcome) {
+  opt <- stats::optim(
+    par = rep(0, ncol(design)),
+    fn = loglik_logit,
+    gr = grad_logit,
+    design = design,
+    outcome = outcome,
+    method = "BFGS",
+    control = list(fnscale = -1)
+  )
+  return(opt$par)
 }
 
 #' Internal function to fit logistic model via Newton's method

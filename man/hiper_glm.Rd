@@ -4,12 +4,19 @@
 \alias{hiper_glm}
 \title{High-Performance Generalized Linear Models}
 \usage{
-hiper_glm(design, outcome)
+hiper_glm(design, outcome, model = "linear", option = list())
 }
 \arguments{
 \item{design}{A numeric matrix of design features.}
 
 \item{outcome}{A numeric vector of the response variable.}
+
+\item{model}{A character string specifying the type of model to fit ("linear" or "logit").}
+
+\item{option}{A list of additional options for the solver (e.g., mle_solver, max_iter).}
+}
+\value{
+A \code{hiper_glm} object.
 }
 \description{
 High-Performance Generalized Linear Models
