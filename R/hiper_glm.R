@@ -9,13 +9,11 @@
 #' @export
 hiper_glm <- function(design, outcome, model = "linear", option = list()) {
 
-  # 1. Determine the solver
   mle_solver <- option$mle_solver
   if (is.null(mle_solver)) {
     mle_solver <- ifelse(model == "linear", "pseudoinverse", "newton")
   }
 
-  # 2. Route to the appropriate fitting helper
   if (model == "linear") {
     if (mle_solver == "pseudoinverse") {
       coef_estimates <- fit_pseudoinverse(design, outcome)

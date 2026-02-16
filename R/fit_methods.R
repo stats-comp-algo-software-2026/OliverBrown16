@@ -9,7 +9,6 @@ fit_pseudoinverse <- function(design, outcome) {
 
 #' Internal function to fit linear model via BFGS
 #' @noRd
-#' @noRd
 fit_bfgs_linear <- function(design, outcome) {
   opt <- stats::optim(
     par = rep(0, ncol(design)),
@@ -23,6 +22,7 @@ fit_bfgs_linear <- function(design, outcome) {
   return(opt$par)
 }
 
+#' Internal function to fit logistic model via BFGS
 #' @noRd
 fit_bfgs_logit <- function(design, outcome) {
   opt <- stats::optim(
@@ -45,7 +45,7 @@ fit_newton_logit <- function(design, outcome, option) {
   rel_tol <- option$rel_tol %||% 1e-8
 
   beta <- rep(0, ncol(design))
-  converged <- FALSE # Track success
+  converged <- FALSE
 
   for (i in 1:max_iter) {
     grad <- grad_logit(beta, design, outcome)

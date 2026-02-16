@@ -43,9 +43,6 @@ simulate_data <- function(
   } else {
     n_trial <- option$n_trial
     prob <- 1 / (1 + exp(-expected_mean))
-    # Object type of `outcome` returned by this function is variable. One should
-    # in general be careful about introducing this type of inconsistency, but
-    # sometimes one might find it the most natural and/or reasonable thing to do.
     if (is.null(n_trial)) {
       outcome <- rbinom(n_obs, 1, prob)
     } else {
